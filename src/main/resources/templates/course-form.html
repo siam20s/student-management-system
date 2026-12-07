@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Course Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-graduation-cap"></i> Student Management</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2>
+            <span th:if="${course.id}">Edit Course</span>
+            <span th:unless="${course.id}">Add New Course</span>
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <form th:action="@{/courses/save}" th:object="${course}" method="post">
+                    <input type="hidden" th:field="*{id}"/>
+                    
+                    <!-- Course Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Course Name *</label>
+                        <input type="text" th:field="*{name}" class="form-control" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    
+                    <!-- Course Code -->
+                    <div class="mb-3">
+                        <label class="form-label">Course Code *</label>
+                        <input type="text" th:field="*{code}" class="form-control" required placeholder="e.g., CS101">
+                        <div class="text-danger" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                    </div>
+                    
+                    <!-- Instructor -->
+                    <div class="mb-3">
+                        <label class="form-label">Instructor</label>
+                        <input type="text" th:field="*{instructor}" class="form-control">
+                    </div>
+                    
+                    <!-- Credits -->
+                    <div class="mb-3">
+                        <label class="form-label">Credits</label>
+                        <input type="number" th:field="*{credits}" class="form-control" min="1" max="6">
+                        <div class="text-danger" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}"></div>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <a href="/courses" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

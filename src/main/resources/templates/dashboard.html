@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard - University Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6c757d;
+            --border-color: #e9ecef;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0a0a1a;
+            --bg-card: #1a1a2e;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0b0;
+            --border-color: #2a2a3e;
+        }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 12px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .navbar-custom .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: white !important;
+        }
+        .navbar-custom .navbar-brand i {
+            color: #4A6CF7;
+            margin-right: 10px;
+        }
+        .navbar-custom .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 10px;
+        }
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link.active {
+            color: white !important;
+            background: rgba(74, 108, 247, 0.2);
+        }
+        .navbar-custom .nav-link i {
+            margin-right: 8px;
+        }
+        .theme-toggle {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        .stat-card .stat-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .stat-card .stat-icon.blue { color: #4A6CF7; }
+        .stat-card .stat-icon.green { color: #28A745; }
+        .stat-card .stat-icon.orange { color: #FFC107; }
+        .stat-card .stat-icon.purple { color: #6F42C1; }
+        .stat-card h2 { font-weight: 700; font-size: 2.2rem; margin: 0; color: var(--text-primary); }
+        .stat-card p { color: var(--text-secondary); font-size: 0.9rem; margin: 4px 0 0; }
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .glass-card .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .glass-card .card-body { padding: 20px; color: var(--text-primary); }
+        #map { height: 300px; border-radius: 12px; width: 100%; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+        .animated-card { animation: fadeInUp 0.6s ease forwards; opacity: 0; }
+        .animated-card:nth-child(1) { animation-delay: 0.1s; }
+        .animated-card:nth-child(2) { animation-delay: 0.2s; }
+        .animated-card:nth-child(3) { animation-delay: 0.3s; }
+        .animated-card:nth-child(4) { animation-delay: 0.4s; }
+        @media (max-width: 768px) {
+            .stat-card h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-university"></i> West Normal University
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/students">
+                            <i class="fas fa-users"></i> Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/courses">
+                            <i class="fas fa-book"></i> Courses
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/books">
+                            <i class="fas fa-book-open"></i> Library
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/meals">
+                            <i class="fas fa-utensils"></i> Meals
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">
+                            <i class="fas fa-user-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="theme-toggle ms-2" onclick="toggleTheme()">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container mt-4 fade-in-up">
+
+        <!-- ===== WELCOME ===== -->
+        <div class="mb-4">
+            <h2 class="fw-bold">
+                Welcome back, <span th:text="${user != null ? user.fullName : 'Admin'}">Admin</span>!
+            </h2>
+            <p class="text-muted" style="color: var(--text-secondary) !important;">
+                <i class="fas fa-calendar-alt"></i> 
+                <span th:text="${#dates.format(new java.util.Date(), 'EEEE, MMMM d, yyyy')}">Today</span>
+            </p>
+        </div>
+
+        <!-- ===== STATS CARDS ===== -->
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6 animated-card">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                    <h2 th:text="${studentCount != null ? studentCount : 0}">0</h2>
+                    <p>Total Students</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 animated-card">
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-money-bill-wave"></i></div>
+                    <h2>$<span th:text="${governmentSpending != null ? governmentSpending : 0}">0</span>K</h2>
+                    <p>Government Spending</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 animated-card">
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-bed"></i></div>
+                    <h2><span th:text="${availableRooms != null ? availableRooms : 0}">0</span>/<span th:text="${totalRooms != null ? totalRooms : 0}">0</span></h2>
+                    <p>Available Rooms</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 animated-card">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <h2 th:text="${courseCount != null ? courseCount : 0}">0</h2>
+                    <p>Active Courses</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CHARTS ROW ===== -->
+        <div class="row mt-4 g-4">
+            <div class="col-md-6">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar me-2"></i> Monthly Enrollment
+                    </div>
+                    <div class="card-body">
+                        <canvas id="enrollmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie me-2"></i> Department Distribution
+                    </div>
+                    <div class="card-body">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MAP & FINANCIAL ===== -->
+        <div class="row mt-4 g-4">
+            <div class="col-md-8">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-map-marker-alt me-2"></i> Campus Location
+                    </div>
+                    <div class="card-body">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-money-bill-wave me-2"></i> Financial Overview
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-color);">
+                            <span>Tuition Collected</span>
+                            <span class="fw-bold" th:text="'$' + ${tuitionCollected != null ? tuitionCollected : 0}">$0</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-color);">
+                            <span>Scholarships Given</span>
+                            <span class="fw-bold" th:text="'$' + ${scholarshipsGiven != null ? scholarshipsGiven : 0}">$0</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-color);">
+                            <span>Government Funding</span>
+                            <span class="fw-bold text-success" th:text="'$' + ${governmentSpending != null ? governmentSpending : 0}">$0</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span>Net Surplus</span>
+                            <span class="fw-bold text-primary" 
+                                  th:text="'$' + ${(tuitionCollected != null ? tuitionCollected : 0) + (governmentSpending != null ? governmentSpending : 0) - (scholarshipsGiven != null ? scholarshipsGiven : 0)}">$0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RECENT STUDENTS ===== -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-list me-2"></i> Recent Students
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Photo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="student : ${recentStudents}">
+                                    <td th:text="${student.studentId}">S001</td>
+                                    <td th:text="${student.fullName}">John Doe</td>
+                                    <td th:text="${student.department}">CS</td>
+                                    <td>
+                                        <span class="badge" th:class="${student.status == 'ACTIVE' ? 'bg-success' : 'bg-danger'}"
+                                              th:text="${student.status}">Active</span>
+                                    </td>
+                                    <td>
+                                        <img th:if="${student.photoUrl}" 
+                                             th:src="${student.photoUrl}" 
+                                             style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                                        <i th:unless="${student.photoUrl}" 
+                                           class="fas fa-user-circle fa-2x text-secondary"></i>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== QUICK ACTIONS ===== -->
+        <div class="row mt-4 mb-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <i class="fas fa-bolt me-2"></i> Quick Actions
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="/students/new" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i> Add Student
+                            </a>
+                            <a href="/students" class="btn btn-info">
+                                <i class="fas fa-users"></i> View All Students
+                            </a>
+                            <a href="/dashboard" class="btn btn-secondary">
+                                <i class="fas fa-sync"></i> Refresh Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== THEME TOGGLE =====
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+            localStorage.setItem('theme', theme);
+        }
+        
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        }
+        
+        applyTheme(currentTheme);
+        
+        // ===== CHARTS =====
+        
+        // 1. Enrollment Chart (Line Chart)
+        const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+        new Chart(enrollmentCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Enrollments',
+                    data: [65, 78, 90, 85, 95, 110, 130, 120, 150, 140, 160, 180],
+                    borderColor: '#4A6CF7',
+                    backgroundColor: 'rgba(74, 108, 247, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // 2. Department Chart (Doughnut Chart)
+        const deptCtx = document.getElementById('departmentChart').getContext('2d');
+        new Chart(deptCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Computer Science', 'Engineering', 'Business', 'Arts', 'Science', 'Other'],
+                datasets: [{
+                    data: [30, 25, 20, 12, 8, 5],
+                    backgroundColor: ['#4A6CF7', '#28A745', '#FFC107', '#DC3545', '#6F42C1', '#17A2B8'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
